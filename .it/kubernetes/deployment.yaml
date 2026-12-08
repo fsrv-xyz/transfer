@@ -30,11 +30,11 @@ spec:
               name: api
           env:
             - name: S3_ENDPOINT
-              value: "minio:9000"
+              value: "versitygw:7070"
             - name: AWS_ACCESS_KEY_ID
-              value: "minio"
+              value: "transfer"
             - name: AWS_SECRET_ACCESS_KEY
-              value: "minio123"
+              value: "transfer123"
             - name: S3_BUCKET
               value: "transfer"
             - name: S3_SECURE

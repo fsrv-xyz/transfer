@@ -12,14 +12,14 @@ A lightweight Go application for secure file transfer with S3-compatible storage
 
 *** Using Docker Compose
 
-The easiest way to get started with a local MinIO instance:
+The easiest way to get started with a local versitygw instance:
 
 #+BEGIN_SRC bash
 cd example
 docker-compose up
 #+END_SRC
 
-This starts both MinIO (S3 storage) and the Transfer service.
+This starts both versitygw (S3 storage) and the Transfer service.
 
 *** Manual Setup
 

@@ -1,17 +1,19 @@
 ---
 version: '3.7'
 services:
-  minio:
-    image: quay.io/minio/minio:latest@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
-    command: server --console-address ":9001" /data
-    hostname: minio
+  versitygw:
+    image: ghcr.io/versity/versitygw:v1.10.0@sha256:89cad13cc981986ee284cbafea4613f9533ce6fd5f37a2c96c4c4fb8adb3a316
+    command: posix --sidecar /sidecar /data
+    hostname: versitygw
     environment:
-      MINIO_ROOT_USER: "minio"
-      MINIO_ROOT_PASSWORD: "minio123"
+      ROOT_ACCESS_KEY: "transfer"
+      ROOT_SECRET_KEY: "transfer123"
+      VGW_HEALTH: "/health"
     volumes:
       - ./data:/data
+      - sidecar:/sidecar
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:7070/health" ]
       interval: 30s
       timeout: 20s
       retries: 3
@@ -20,7 +22,13 @@ services:
     build: ../
     hostname: transfer
     environment:
+      S3_ENDPOINT: "versitygw:7070"
+      AWS_ACCESS_KEY_ID: "transfer"
+      AWS_SECRET_ACCESS_KEY: "transfer123"
       S3_SECURE: 'false'
     ports:
       - "8080:8080"
       - "8081:8081"
+
+volumes:
+  sidecar:

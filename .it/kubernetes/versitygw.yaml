@@ -2,18 +2,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: minio
+  name: versitygw
   labels:
-    app: minio
+    app: versitygw
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: minio
+      app: versitygw
   template:
     metadata:
       labels:
-        app: minio
+        app: versitygw
     spec:
       volumes:
         - name: data
@@ -30,25 +30,19 @@ spec:
             - -p
             - /data/transfer
       containers:
-        - name: minio
-          image: quay.io/minio/minio:latest
-          command:
-            - minio
+        - name: versitygw
+          image: ghcr.io/versity/versitygw:v1.10.0
           args:
-            - server
-            - --console-address
-            - 0.0.0.0:9001
+            - posix
             - /data
           env:
-            - name: MINIO_ROOT_USER
-              value: "minio"
-            - name: MINIO_ROOT_PASSWORD
-              value: "minio123"
+            - name: ROOT_ACCESS_KEY
+              value: "transfer"
+            - name: ROOT_SECRET_KEY
+              value: "transfer123"
           ports:
-            - containerPort: 9000
+            - containerPort: 7070
               name: api
-            - containerPort: 9001
-              name: console
           volumeMounts:
             - mountPath: /data
               name: data
@@ -57,15 +51,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: minio
+  name: versitygw
 spec:
   clusterIP: None
   selector:
-    app: minio
+    app: versitygw
   ports:
     - name: api
-      port: 9000
+      port: 7070
       targetPort: api
-    - name: console
-      port: 9001
-      targetPort: console
